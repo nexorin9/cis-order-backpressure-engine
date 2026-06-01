@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>审计查询 - CIS医嘱反压策略引擎</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .nav {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .nav a {
+            color: #3498db;
+            text-decoration: none;
+            margin-right: 20px;
+            font-weight: 500;
+        }
+        .nav a:hover {
+            text-decoration: underline;
+        }
+        .panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .panel-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+        }
+        .panel-body {
+            padding: 20px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #3498db;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        .btn-secondary {
+            background: #95a5a6;
+        }
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .pagination span {
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>审计日志查询</h1>
+        <div class="subtitle">查询超时、升级、处置等审计记录</div>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <a href="/dashboard">仪表盘</a>
+            <a href="/dashboard/policies">策略配置</a>
+            <a href="/dashboard/audit">审计查询</a>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">查询条件</div>
+            <div class="panel-body">
+                <form id="search-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="order_id">医嘱ID</label>
+                            <input type="text" id="order_id" name="order_id" placeholder="输入医嘱ID">
+                        </div>
+                        <div class="form-group">
+                            <label for="actor">操作人</label>
+                            <input type="text" id="actor" name="actor" placeholder="输入操作人">
+                        </div>
+                        <div class="form-group">
+                            <label for="event_type">事件类型</label>
+                            <select id="event_type" name="event_type">
+                                <option value="">全部</option>
+                                <option value="timeout">超时</option>
+                                <option value="escalation">升级</option>
+                                <option value="resolved">恢复</option>
+                                <option value="grace_confirmed">豁免</option>
+                                <option value="policy_changed">策略变更</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="status">状态</label>
+                            <select id="status" name="status">
+                                <option value="">全部</option>
+                                <option value="pending">待处理</option>
+                                <option value="processed">已处理</option>
+                                <option value="escalated">已升级</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="from_date">开始时间</label>
+                            <input type="datetime-local" id="from_date" name="from_date">
+                        </div>
+                        <div class="form-group">
+                            <label for="to_date">结束时间</label>
+                            <input type="datetime-local" id="to_date" name="to_date">
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button type="submit" class="btn">查询</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportResults()">导出</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">查询结果 <span id="result-count" style="font-weight: normal; margin-left: 10px;"></span></div>
+            <div class="panel-body">
+                <div id="results">
+                    <div class="empty-state">请输入查询条件</div>
+                </div>
+                <div id="pagination" class="pagination" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentResults = [];
+        let currentPage = 1;
+        const pageSize = 20;
+
+        async function search(event) {
+            if (event) event.preventDefault();
+
+            const form = document.getElementById('search-form');
+            const params = new URLSearchParams();
+
+            if (form.order_id.value) params.append('order_id', form.order_id.value);
+            if (form.actor.value) params.append('actor', form.actor.value);
+            if (form.event_type.value) params.append('event_type', form.event_type.value);
+            if (form.status.value) params.append('status', form.status.value);
+            if (form.from_date.value) params.append('from_date', form.from_date.value);
+            if (form.to_date.value) params.append('to_date', form.to_date.value);
+
+            params.append('page', currentPage);
+            params.append('page_size', pageSize);
+
+            try {
+                const res = await fetch('/api/v1/audit/search?' + params.toString());
+                if (res.ok) {
+                    const data = await res.json();
+                    currentResults = data.items || [];
+                    renderResults(currentResults, data.total || 0);
+                } else {
+                    document.getElementById('results').innerHTML = '<div class="empty-state">查询失败</div>';
+                }
+            } catch (e) {
+                console.error('Search failed:', e);
+                document.getElementById('results').innerHTML = '<div class="empty-state">查询失败: ' + escapeHtml(e.message) + '</div>';
+            }
+        }
+
+        function renderResults(items, total) {
+            const container = document.getElementById('results');
+            document.getElementById('result-count').textContent = `共 ${total} 条`;
+
+            if (items.length === 0) {
+                container.innerHTML = '<div class="empty-state">未找到匹配的记录</div>';
+                document.getElementById('pagination').style.display = 'none';
+                return;
+            }
+
+            let html = `<table>
+                <tr>
+                    <th>时间</th>
+                    <th>医嘱ID</th>
+                    <th>事件类型</th>
+                    <th>操作人</th>
+                    <th>动作</th>
+                    <th>结果</th>
+                    <th>签名哈希</th>
+                </tr>`;
+
+            items.forEach(item => {
+                html += `<tr>
+                    <td>${escapeHtml(item.timestamp || '-')}</td>
+                    <td>${escapeHtml(item.order_id || '-')}</td>
+                    <td>${escapeHtml(item.event_type || '-')}</td>
+                    <td>${escapeHtml(item.actor || '-')}</td>
+                    <td>${escapeHtml(item.action || '-')}</td>
+                    <td>${escapeHtml(item.result || '-')}</td>
+                    <td style="font-family: monospace; font-size: 11px;">${escapeHtml(item.signature_hash || '-')}</td>
+                </tr>`;
+            });
+
+            html += '</table>';
+            container.innerHTML = html;
+
+            // Show pagination
+            const totalPages = Math.ceil(total / pageSize);
+            if (totalPages > 1) {
+                const pagination = document.getElementById('pagination');
+                pagination.style.display = 'flex';
+                pagination.innerHTML = `
+                    <button onclick="prevPage()" ${currentPage === 1 ? 'disabled' : ''}>上一页</button>
+                    <span>第 ${currentPage} / ${totalPages} 页</span>
+                    <button onclick="nextPage()" ${currentPage >= totalPages ? 'disabled' : ''}>下一页</button>
+                `;
+            } else {
+                document.getElementById('pagination').style.display = 'none';
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                search();
+            }
+        }
+
+        function nextPage() {
+            currentPage++;
+            search();
+        }
+
+        function exportResults() {
+            if (currentResults.length === 0) {
+                alert('无数据可导出');
+                return;
+            }
+            const csv = ['时间,医嘱ID,事件类型,操作人,动作,结果,签名哈希'];
+            currentResults.forEach(item => {
+                csv.push([
+                    item.timestamp || '',
+                    item.order_id || '',
+                    item.event_type || '',
+                    item.actor || '',
+                    item.action || '',
+                    item.result || '',
+                    item.signature_hash || ''
+                ].join(','));
+            });
+            const blob = new Blob([csv.join('\n')], {type: 'text/csv'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'audit_export.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '-';
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        document.getElementById('search-form').addEventListener('submit', search);
+    </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+# 医嘱反压策略配置样例
+# 科室 × 药品 × 风险等级 → 超时阈值 + 升级链
+
+# 全局默认配置
+defaults:
+  timeout_minutes: 30
+  escalation_chain:
+    - level: L1
+      role: pharmacist
+      notify: message
+    - level: L2
+      role: dept_medical_chief
+      notify: message
+    - level: L3
+      role: medical_affairs_duty
+      notify: sms
+
+# 按科室覆盖的配置
+department_overrides:
+  # 普通科室：30分钟超时
+  internal_medicine:
+    timeout_minutes: 30
+    escalation_chain:
+      - level: L1
+        role: pharmacist
+        notify: message
+      - level: L2
+        role: dept_medical_chief
+        notify: message
+      - level: L3
+        role: medical_affairs_duty
+        notify: sms
+
+  # ICU：5分钟超时（危重患者）
+  icu:
+    timeout_minutes: 5
+    escalation_chain:
+      - level: L1
+        role: pharmacist
+        notify: message
+      - level: L2
+        role: icu_attending
+        notify: sms
+      - level: L3
+        role: medical_affairs_duty
+        notify: sms
+
+  # 输血双人核查：10分钟超时
+  blood_bank:
+    timeout_minutes: 10
+    escalation_chain:
+      - level: L1
+        role: blood_bank_technician
+        notify: message
+      - level: L2
+        role: dept_medical_chief
+        notify: sms
+
+# 按药品类别覆盖的配置
+drug_category_overrides:
+  # 抗菌药物：更严格的超时控制
+  antibiotics:
+    timeout_minutes: 20
+    escalation_chain:
+      - level: L1
+        role: clinical_pharmacist
+        notify: message
+      - level: L2
+        role: dept_medical_chief
+        notify: sms
+      - level: L3
+        role: medical_affairs_duty
+        notify: sms
+
+  # 化疗药物：立即升级
+  chemotherapy:
+    timeout_minutes: 5
+    escalation_chain:
+      - level: L1
+        role: clinical_pharmacist
+        notify: sms
+      - level: L2
+        role: oncologist_attending
+        notify: sms
+      - level: L3
+        role: medical_affairs_duty
+        notify: sms
+
+  # 血液制品：双人核查
+  blood_products:
+    timeout_minutes: 10
+    escalation_chain:
+      - level: L1
+        role: blood_bank_technician
+        notify: message
+      - level: L2
+        role: dept_medical_chief
+        notify: sms
+
+# 按风险等级覆盖的配置
+risk_level_overrides:
+  high_risk:
+    timeout_minutes: 10
+    escalation_chain:
+      - level: L1
+        role: pharmacist
+        notify: sms
+      - level: L2
+        role: dept_medical_chief
+        notify: sms
+      - level: L3
+        role: medical_affairs_duty
+        notify: sms
+
+  medium_risk:
+    timeout_minutes: 20
+    escalation_chain:
+      - level: L1
+        role: pharmacist
+        notify: message
+      - level: L2
+        role: dept_medical_chief
+        notify: message
+      - level: L3
+        role: medical_affairs_duty
+        notify: sms
+
+  low_risk:
+    timeout_minutes: 30
+    escalation_chain:
+      - level: L1
+        role: pharmacist
+        notify: message
+      - level: L2
+        role: dept_medical_chief
+        notify: message
+
+# 策略执行动作配置
+strategy_actions:
+  # 放行策略：低风险科室
+  pass:
+    allowed_depts:
+      - outpatient
+      - health_examination
+    action: pass
+    reason: low_risk_department
+
+  # 挂起策略：需要复核才能继续
+  suspend:
+    allowed_depts:
+      - internal_medicine
+      - surgery
+    action: suspend
+    reason: requires_pharmacist_review
+
+  # 阻断策略：高风险操作
+  block:
+    allowed_depts:
+      - icu
+      - emergency
+    action: block
+    reason: high_risk_department
+
+# 宽限期配置（签字豁免）
+grace_period:
+  enabled: true
+  max_delay_minutes: 30
+  allowed_for_roles:
+    - attending_physician
+    - department_chief
+
+# 审计配置
+audit:
+  hmac_enabled: true
+  rotation_size_mb: 100
+  rotation_interval_hours: 24
+  retention_days: 365

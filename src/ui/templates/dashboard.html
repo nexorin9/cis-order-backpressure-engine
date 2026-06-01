@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIS医嘱反压策略引擎 - 仪表盘</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .nav {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .nav a {
+            color: #3498db;
+            text-decoration: none;
+            margin-right: 20px;
+            font-weight: 500;
+        }
+        .nav a:hover {
+            text-decoration: underline;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .stat-card h3 {
+            margin: 0 0 10px 0;
+            color: #7f8c8d;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .stat-card .trend {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        .stat-card .trend.up { color: #e74c3c; }
+        .stat-card .trend.down { color: #27ae60; }
+        .panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .panel-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+        }
+        .panel-body {
+            padding: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-badge.pending { background: #fff3cd; color: #856404; }
+        .status-badge.timeout { background: #f8d7da; color: #721c24; }
+        .status-badge.escalated { background: #d1ecf1; color: #0c5460; }
+        .status-badge.resolved { background: #d4edda; color: #155724; }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #3498db;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CIS 医嘱反压策略引擎</h1>
+        <div class="subtitle">临床超时管理与升级路径可视化</div>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <a href="/dashboard">仪表盘</a>
+            <a href="/dashboard/policies">策略配置</a>
+            <a href="/dashboard/audit">审计查询</a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>待处理超时</h3>
+                <div class="value" id="pending-count">--</div>
+                <div class="trend">实时更新</div>
+            </div>
+            <div class="stat-card">
+                <h3>已升级</h3>
+                <div class="value" id="escalated-count">--</div>
+                <div class="trend">本周累计</div>
+            </div>
+            <div class="stat-card">
+                <h3>已恢复</h3>
+                <div class="value" id="resolved-count">--</div>
+                <div class="trend">本周累计</div>
+            </div>
+            <div class="stat-card">
+                <h3>策略数量</h3>
+                <div class="value" id="policy-count">--</div>
+                <div class="trend">活跃配置</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">超时积压明细</div>
+            <div class="panel-body">
+                <div id="timeout-orders">
+                    <div class="empty-state">加载中...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">升级路径触发记录</div>
+            <div class="panel-body">
+                <div id="escalation-records">
+                    <div class="empty-state">加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadDashboard() {
+            try {
+                // Load timeout orders
+                const ordersRes = await fetch('/api/v1/timeout-orders');
+                if (ordersRes.ok) {
+                    const ordersData = await ordersRes.json();
+                    renderTimeoutOrders(ordersData);
+                }
+
+                // Load escalation records
+                const escRes = await fetch('/api/v1/escalation-records');
+                if (escRes.ok) {
+                    const escData = await escRes.json();
+                    renderEscalationRecords(escData);
+                }
+
+                // Load policy count
+                const polRes = await fetch('/api/v1/policies');
+                if (polRes.ok) {
+                    const polData = await polRes.json();
+                    document.getElementById('policy-count').textContent = polData.total || 0;
+                }
+            } catch (e) {
+                console.error('Failed to load dashboard:', e);
+            }
+        }
+
+        function renderTimeoutOrders(data) {
+            const container = document.getElementById('timeout-orders');
+            const items = data.items || [];
+
+            if (items.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无超时订单</div>';
+                document.getElementById('pending-count').textContent = '0';
+                return;
+            }
+
+            document.getElementById('pending-count').textContent = items.length;
+
+            let html = `<table>
+                <tr>
+                    <th>医嘱ID</th>
+                    <th>科室</th>
+                    <th>风险等级</th>
+                    <th>超时时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>`;
+
+            items.forEach(item => {
+                const statusClass = item.status === 'timeout' ? 'timeout' :
+                                   item.status === 'escalated' ? 'escalated' : 'pending';
+                html += `<tr>
+                    <td>${escapeHtml(item.order_id)}</td>
+                    <td>${escapeHtml(item.dept)}</td>
+                    <td>${escapeHtml(item.risk_level)}</td>
+                    <td>${escapeHtml(item.timeout_at)}</td>
+                    <td><span class="status-badge ${statusClass}">${escapeHtml(item.status)}</span></td>
+                    <td><a href="/ui/audit?order_id=${encodeURIComponent(item.order_id)}" class="btn">查看详情</a></td>
+                </tr>`;
+            });
+
+            html += '</table>';
+            container.innerHTML = html;
+        }
+
+        function renderEscalationRecords(data) {
+            const container = document.getElementById('escalation-records');
+            const records = data.items || [];
+
+            if (records.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无升级记录</div>';
+                document.getElementById('escalated-count').textContent = '0';
+                return;
+            }
+
+            document.getElementById('escalated-count').textContent = records.length;
+
+            let html = `<table>
+                <tr>
+                    <th>医嘱ID</th>
+                    <th>当前级别</th>
+                    <th>触发时间</th>
+                    <th>响应时间</th>
+                    <th>处理结果</th>
+                </tr>`;
+
+            records.forEach(rec => {
+                html += `<tr>
+                    <td>${escapeHtml(rec.order_id)}</td>
+                    <td>${escapeHtml(rec.current_level)}</td>
+                    <td>${escapeHtml(rec.escalated_at)}</td>
+                    <td>${escapeHtml(rec.responded_at || '-')}</td>
+                    <td>${escapeHtml(rec.result || '-')}</td>
+                </tr>`;
+            });
+
+            html += '</table>';
+            container.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '-';
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        // Load on page load
+        loadDashboard();
+
+        // Refresh every 30 seconds
+        setInterval(loadDashboard, 30000);
+    </script>
+</body>
+</html>

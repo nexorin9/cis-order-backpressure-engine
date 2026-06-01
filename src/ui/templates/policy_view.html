@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>策略查看 - CIS医嘱反压策略引擎</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .nav {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .nav a {
+            color: #3498db;
+            text-decoration: none;
+            margin-right: 20px;
+            font-weight: 500;
+        }
+        .nav a:hover {
+            text-decoration: underline;
+        }
+        .panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .panel-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+        }
+        .panel-body {
+            padding: 20px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .info-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .info-item label {
+            display: block;
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+        .info-item span {
+            font-size: 16px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        .policy-detail {
+            margin-top: 20px;
+        }
+        .policy-detail h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+        .escalation-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .escalation-item {
+            padding: 10px;
+            background: #e8f4f8;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .escalation-level {
+            font-weight: 600;
+            color: #2980b9;
+        }
+        .escalation-meta {
+            color: #7f8c8d;
+            font-size: 13px;
+        }
+        .version-history {
+            margin-top: 20px;
+        }
+        .version-item {
+            padding: 10px;
+            border: 1px solid #ddd;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .version-info {
+            font-size: 14px;
+        }
+        .version-actions button {
+            padding: 6px 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        .btn-secondary {
+            background: #95a5a6;
+        }
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>策略查看</h1>
+        <div class="subtitle">查看策略配置详情（仅供信息科和医务部）</div>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <a href="/dashboard">仪表盘</a>
+            <a href="/dashboard/policies">策略配置</a>
+            <a href="/dashboard/audit">审计查询</a>
+        </div>
+
+        <div id="policy-detail">
+            <div class="panel">
+                <div class="panel-header">策略详情</div>
+                <div class="panel-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>科室</label>
+                            <span id="dept">加载中...</span>
+                        </div>
+                        <div class="info-item">
+                            <label>药品类别</label>
+                            <span id="drug_category">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>风险等级</label>
+                            <span id="risk_level">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>超时阈值</label>
+                            <span id="timeout_minutes">-</span>
+                        </div>
+                    </div>
+
+                    <div class="policy-detail">
+                        <h4>升级链</h4>
+                        <ul id="escalation-chain" class="escalation-list">
+                            <li>加载中...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">版本历史</div>
+                <div class="panel-body">
+                    <div id="version-history" class="version-history">
+                        <div>加载中...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadPolicyDetail() {
+            const params = new URLSearchParams(window.location.search);
+            const policyId = params.get('id');
+
+            if (!policyId) {
+                document.getElementById('policy-detail').innerHTML = '<div class="panel-body">无效的策略ID</div>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/v1/policies/${policyId}`);
+                if (res.ok) {
+                    const policy = await res.json();
+                    renderPolicyDetail(policy);
+                } else {
+                    document.getElementById('policy-detail').innerHTML = '<div class="panel-body">策略不存在或无权访问</div>';
+                }
+            } catch (e) {
+                console.error('Failed to load policy:', e);
+            }
+        }
+
+        function renderPolicyDetail(policy) {
+            document.getElementById('dept').textContent = policy.dept || '未知';
+            document.getElementById('drug_category').textContent = policy.drug_category || '未知';
+            document.getElementById('risk_level').textContent = policy.risk_level || '未知';
+            document.getElementById('timeout_minutes').textContent = (policy.timeout_minutes || 0) + ' 分钟';
+
+            // Escalation chain
+            const escList = document.getElementById('escalation-chain');
+            const chain = policy.escalation_chain || [];
+            if (chain.length === 0) {
+                escList.innerHTML = '<li class="escalation-item">无升级链配置</li>';
+            } else {
+                escList.innerHTML = chain.map(e => `
+                    <li class="escalation-item">
+                        <span class="escalation-level">${e.level || 'L?'}</span>
+                        <span>${e.role || '未知角色'}</span>
+                        <span class="escalation-meta">超时 ${e.timeout_minutes || 0} 分钟</span>
+                    </li>
+                `).join('');
+            }
+
+            // Version history
+            const versionDiv = document.getElementById('version-history');
+            const versions = policy.versions || [{version: 1, created_at: new Date().toISOString(), actor: '系统'}];
+            if (versions.length === 0) {
+                versionDiv.innerHTML = '<div>无版本历史</div>';
+            } else {
+                versionDiv.innerHTML = versions.map(v => `
+                    <div class="version-item">
+                        <div class="version-info">
+                            版本 ${v.version || 1} |
+                            ${v.created_at ? new Date(v.created_at).toLocaleString() : '未知时间'} |
+                            操作人: ${v.actor || '未知'}
+                        </div>
+                        <div class="version-actions">
+                            <button onclick="rollbackTo(${v.version})">回滚到此版本</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function rollbackTo(version) {
+            if (confirm(`确定要回滚到版本 ${version} 吗？`)) {
+                const params = new URLSearchParams(window.location.search);
+                const policyId = params.get('id');
+                fetch(`/api/v1/policy-versions/${policyId}/rollback`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({version})
+                }).then(res => {
+                    if (res.ok) {
+                        alert('回滚成功');
+                        loadPolicyDetail();
+                    } else {
+                        alert('回滚失败');
+                    }
+                });
+            }
+        }
+
+        loadPolicyDetail();
+    </script>
+</body>
+</html>

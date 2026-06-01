@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>策略配置 - CIS医嘱反压策略引擎</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .nav {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .nav a {
+            color: #3498db;
+            text-decoration: none;
+            margin-right: 20px;
+            font-weight: 500;
+        }
+        .nav a:hover {
+            text-decoration: underline;
+        }
+        .panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .panel-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+        }
+        .panel-body {
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-group textarea {
+            font-family: monospace;
+            min-height: 200px;
+            resize: vertical;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        .btn-success { background: #27ae60; }
+        .btn-success:hover { background: #229954; }
+        .btn-secondary { background: #95a5a6; }
+        .btn-secondary:hover { background: #7f8c8d; }
+        .message {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .message.success { background: #d4edda; color: #155724; }
+        .message.error { background: #f8d7da; color: #721c24; }
+        .message.info { background: #d1ecf1; color: #0c5460; }
+        .policy-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .policy-item {
+            padding: 15px;
+            border: 1px solid #ddd;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .policy-item:hover {
+            background: #f8f9fa;
+        }
+        .policy-info h4 {
+            margin: 0 0 5px 0;
+            color: #2c3e50;
+        }
+        .policy-meta {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        .policy-actions a {
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>策略配置</h1>
+        <div class="subtitle>编辑科室×药品×风险等级超时阈值与升级链</div>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <a href="/dashboard">仪表盘</a>
+            <a href="/dashboard/policies">策略配置</a>
+            <a href="/dashboard/audit">审计查询</a>
+        </div>
+
+        <div id="message-area"></div>
+
+        <div class="panel">
+            <div class="panel-header">新建策略配置</div>
+            <div class="panel-body">
+                <form id="policy-form">
+                    <div class="form-group">
+                        <label for="dept">科室</label>
+                        <select id="dept" name="dept" required>
+                            <option value="">请选择科室</option>
+                            <option value="internal_medicine">内科</option>
+                            <option value="surgery">外科</option>
+                            <option value="icu">ICU</option>
+                            <option value="pediatrics">儿科</option>
+                            <option value="obstetrics">产科</option>
+                            <option value="emergency">急诊</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="drug_category">药品类别</label>
+                        <select id="drug_category" name="drug_category" required>
+                            <option value="">请选择药品类别</option>
+                            <option value="antibiotics">抗菌药物</option>
+                            <option value="chemotherapy">化疗药物</option>
+                            <option value="blood_products">血液制品</option>
+                            <option value="controlled">管制药品</option>
+                            <option value="general">普通药品</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="risk_level">风险等级</label>
+                        <select id="risk_level" name="risk_level" required>
+                            <option value="">请选择风险等级</option>
+                            <option value="low">低</option>
+                            <option value="medium">中</option>
+                            <option value="high">高</option>
+                            <option value="critical">危急</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="timeout_minutes">超时阈值（分钟）</label>
+                        <input type="number" id="timeout_minutes" name="timeout_minutes" min="1" value="30" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="escalation_chain">升级链（JSON格式）</label>
+                        <textarea id="escalation_chain" name="escalation_chain" required>[
+  {"level": "L1", "role": "药师", "timeout_minutes": 30},
+  {"level": "L2", "role": "医疗组长", "timeout_minutes": 60},
+  {"level": "L3", "role": "医务处", "timeout_minutes": 120}
+]</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">保存策略</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">重置</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">已有策略配置</div>
+            <div class="panel-body">
+                <ul id="policy-list" class="policy-list">
+                    <li>加载中...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allPolicies = [];
+
+        async function loadPolicies() {
+            try {
+                const res = await fetch('/api/v1/policies');
+                if (res.ok) {
+                    const data = await res.json();
+                    allPolicies = data.items || [];
+                    renderPolicyList(allPolicies);
+                }
+            } catch (e) {
+                console.error('Failed to load policies:', e);
+                document.getElementById('policy-list').innerHTML = '<li>加载失败</li>';
+            }
+        }
+
+        function renderPolicyList(policies) {
+            const list = document.getElementById('policy-list');
+            if (policies.length === 0) {
+                list.innerHTML = '<li>暂无策略配置</li>';
+                return;
+            }
+
+            let html = '';
+            policies.forEach(p => {
+                html += `<li class="policy-item">
+                    <div class="policy-info">
+                        <h4>${escapeHtml(p.dept || '未知科室')} / ${escapeHtml(p.drug_category || '未知类别')} / ${escapeHtml(p.risk_level || '未知等级')}</h4>
+                        <div class="policy-meta">
+                            超时阈值: ${p.timeout_minutes || 0}分钟 |
+                            升级链: ${(p.escalation_chain || []).length}级 |
+                            版本: ${p.version || 1}
+                        </div>
+                    </div>
+                    <div class="policy-actions">
+                        <a href="#" onclick="editPolicy(${p.id})">编辑</a>
+                        <a href="#" onclick="viewPolicy(${p.id})">查看</a>
+                    </div>
+                </li>`;
+            });
+            list.innerHTML = html;
+        }
+
+        async function submitPolicy(event) {
+            event.preventDefault();
+            const form = event.target;
+            const data = {
+                dept: form.dept.value,
+                drug_category: form.drug_category.value,
+                risk_level: form.risk_level.value,
+                timeout_minutes: parseInt(form.timeout_minutes.value),
+                escalation_chain: JSON.parse(form.escalation_chain.value || '[]')
+            };
+
+            try {
+                const res = await fetch('/api/v1/policies', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    showMessage('策略保存成功', 'success');
+                    loadPolicies();
+                    resetForm();
+                } else {
+                    const err = await res.json();
+                    showMessage('保存失败: ' + (err.detail || '未知错误'), 'error');
+                }
+            } catch (e) {
+                showMessage('提交失败: ' + e.message, 'error');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('policy-form').reset();
+            document.getElementById('escalation_chain').value = `[
+  {"level": "L1", "role": "药师", "timeout_minutes": 30},
+  {"level": "L2", "role": "医疗组长", "timeout_minutes": 60},
+  {"level": "L3", "role": "医务处", "timeout_minutes": 120}
+]`;
+        }
+
+        function showMessage(text, type) {
+            const area = document.getElementById('message-area');
+            area.innerHTML = `<div class="message ${type}">${escapeHtml(text)}</div>`;
+            setTimeout(() => area.innerHTML = '', 5000);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        // Event listeners
+        document.getElementById('policy-form').addEventListener('submit', submitPolicy);
+
+        // Load policies on page load
+        loadPolicies();
+    </script>
+</body>
+</html>

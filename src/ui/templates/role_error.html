@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>权限不足 - CIS医嘱反压策略引擎</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 100px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .error-panel {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .error-icon {
+            font-size: 64px;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+        .error-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .error-message {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .role-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        .role-info h4 {
+            margin: 0 0 10px 0;
+            color: #555;
+        }
+        .role-info ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #7f8c8d;
+        }
+        .role-info li {
+            margin-bottom: 5px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        .btn-secondary {
+            background: #95a5a6;
+            margin-left: 10px;
+        }
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CIS 医嘱反压策略引擎</h1>
+    </div>
+
+    <div class="container">
+        <div class="error-panel">
+            <div class="error-icon">⚠️</div>
+            <div class="error-title">权限不足</div>
+            <div class="error-message">
+                您当前的角色无权访问此页面。<br>
+                如需获取访问权限，请联系系统管理员。
+            </div>
+
+            <div class="role-info">
+                <h4>角色权限说明</h4>
+                <ul>
+                    <li><strong>信息科</strong>：可查看、编辑所有策略配置</li>
+                    <li><strong>医务部</strong>：可查看策略配置，查看审计日志，无编辑权限</li>
+                    <li><strong>临床药师</strong>：可查看自己的复核记录，无配置访问权限</li>
+                    <li><strong>其他角色</strong>：仅可查看自己相关的审计记录</li>
+                </ul>
+            </div>
+
+            <a href="/dashboard" class="btn">返回仪表盘</a>
+            <a href="/dashboard/audit" class="btn btn-secondary">审计查询</a>
+        </div>
+    </div>
+</body>
+</html>

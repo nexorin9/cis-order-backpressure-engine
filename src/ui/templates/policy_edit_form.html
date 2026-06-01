@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>策略编辑 - CIS医嘱反压策略引擎</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .nav {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .nav a {
+            color: #3498db;
+            text-decoration: none;
+            margin-right: 20px;
+            font-weight: 500;
+        }
+        .nav a:hover {
+            text-decoration: underline;
+        }
+        .role-notice {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+        .panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .panel-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+        }
+        .panel-body {
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-group textarea {
+            font-family: monospace;
+            min-height: 200px;
+            resize: vertical;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        .btn-success { background: #27ae60; }
+        .btn-success:hover { background: #229954; }
+        .btn-secondary { background: #95a5a6; }
+        .btn-secondary:hover { background: #7f8c8d; }
+        .btn-danger { background: #e74c3c; }
+        .btn-danger:hover { background: #c0392b; }
+        .message {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .message.success { background: #d4edda; color: #155724; }
+        .message.error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>策略编辑</h1>
+        <div class="subtitle">信息科专用 - 策略配置修改</div>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <a href="/dashboard">仪表盘</a>
+            <a href="/dashboard/policies">策略配置</a>
+            <a href="/dashboard/audit">审计查询</a>
+        </div>
+
+        <div class="role-notice">
+            <strong>信息科专用</strong>：此页面仅允许信息科角色访问。其他角色请使用「策略查看」页面。
+        </div>
+
+        <div id="message-area"></div>
+
+        <div class="panel">
+            <div class="panel-header">编辑策略配置</div>
+            <div class="panel-body">
+                <form id="policy-edit-form">
+                    <input type="hidden" id="policy-id" name="policy_id">
+
+                    <div class="form-group">
+                        <label for="dept">科室</label>
+                        <select id="dept" name="dept" required>
+                            <option value="">请选择科室</option>
+                            <option value="internal_medicine">内科</option>
+                            <option value="surgery">外科</option>
+                            <option value="icu">ICU</option>
+                            <option value="pediatrics">儿科</option>
+                            <option value="obstetrics">产科</option>
+                            <option value="emergency">急诊</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="drug_category">药品类别</label>
+                        <select id="drug_category" name="drug_category" required>
+                            <option value="">请选择药品类别</option>
+                            <option value="antibiotics">抗菌药物</option>
+                            <option value="chemotherapy">化疗药物</option>
+                            <option value="blood_products">血液制品</option>
+                            <option value="controlled">管制药品</option>
+                            <option value="general">普通药品</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="risk_level">风险等级</label>
+                        <select id="risk_level" name="risk_level" required>
+                            <option value="">请选择风险等级</option>
+                            <option value="low">低</option>
+                            <option value="medium">中</option>
+                            <option value="high">高</option>
+                            <option value="critical">危急</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="timeout_minutes">超时阈值（分钟）</label>
+                        <input type="number" id="timeout_minutes" name="timeout_minutes" min="1" value="30" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="escalation_chain">升级链（JSON格式）</label>
+                        <textarea id="escalation_chain" name="escalation_chain" required>[
+  {"level": "L1", "role": "药师", "timeout_minutes": 30},
+  {"level": "L2", "role": "医疗组长", "timeout_minutes": 60},
+  {"level": "L3", "role": "医务处", "timeout_minutes": 120}
+]</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">保存更改</button>
+                    <button type="button" class="btn btn-danger" onclick="deletePolicy()">删除策略</button>
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='/ui/policies'">取消</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPolicyId = null;
+
+        async function loadPolicy() {
+            const params = new URLSearchParams(window.location.search);
+            const policyId = params.get('id');
+
+            if (!policyId) {
+                showMessage('无效的策略ID', 'error');
+                return;
+            }
+
+            currentPolicyId = policyId;
+            document.getElementById('policy-id').value = policyId;
+
+            try {
+                const res = await fetch(`/api/v1/policies/${policyId}`);
+                if (res.ok) {
+                    const policy = await res.json();
+                    populateForm(policy);
+                } else {
+                    showMessage('策略不存在或无权编辑', 'error');
+                }
+            } catch (e) {
+                showMessage('加载失败: ' + e.message, 'error');
+            }
+        }
+
+        function populateForm(policy) {
+            document.getElementById('dept').value = policy.dept || '';
+            document.getElementById('drug_category').value = policy.drug_category || '';
+            document.getElementById('risk_level').value = policy.risk_level || '';
+            document.getElementById('timeout_minutes').value = policy.timeout_minutes || 30;
+            document.getElementById('escalation_chain').value = JSON.stringify(policy.escalation_chain || [], null, 2);
+        }
+
+        async function submitPolicy(event) {
+            event.preventDefault();
+            if (!currentPolicyId) return;
+
+            const data = {
+                dept: document.getElementById('dept').value,
+                drug_category: document.getElementById('drug_category').value,
+                risk_level: document.getElementById('risk_level').value,
+                timeout_minutes: parseInt(document.getElementById('timeout_minutes').value),
+                escalation_chain: JSON.parse(document.getElementById('escalation_chain').value || '[]')
+            };
+
+            try {
+                const res = await fetch(`/api/v1/policies/${currentPolicyId}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    showMessage('策略更新成功', 'success');
+                } else {
+                    const err = await res.json();
+                    showMessage('更新失败: ' + (err.detail || '未知错误'), 'error');
+                }
+            } catch (e) {
+                showMessage('提交失败: ' + e.message, 'error');
+            }
+        }
+
+        async function deletePolicy() {
+            if (!currentPolicyId) return;
+            if (!confirm('确定要删除此策略吗？此操作不可撤销。')) return;
+
+            try {
+                const res = await fetch(`/api/v1/policies/${currentPolicyId}`, {
+                    method: 'DELETE'
+                });
+
+                if (res.ok) {
+                    alert('策略已删除');
+                    window.location.href = '/ui/policies';
+                } else {
+                    const err = await res.json();
+                    showMessage('删除失败: ' + (err.detail || '未知错误'), 'error');
+                }
+            } catch (e) {
+                showMessage('删除失败: ' + e.message, 'error');
+            }
+        }
+
+        function showMessage(text, type) {
+            const area = document.getElementById('message-area');
+            area.innerHTML = `<div class="message ${type}">${escapeHtml(text)}</div>`;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        document.getElementById('policy-edit-form').addEventListener('submit', submitPolicy);
+        loadPolicy();
+    </script>
+</body>
+</html>

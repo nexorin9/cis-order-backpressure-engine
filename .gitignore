@@ -1,0 +1,39 @@
+# Environment
+.env
+venv/
+.venv/
+
+# Data & Logs
+data/
+logs/
+*.log
+*.tmp
+*.temp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build & Coverage
+dist/
+build/
+coverage/
+*.egg-info/
+
+# Node (if any)
+node_modules/
+
+# Next/Nuxt
+.next/
+.nuxt/
+
+# Rust
+target/
+
+# Misc
+score.json
+.DS_Store
